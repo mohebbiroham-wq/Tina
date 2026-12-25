@@ -44,7 +44,6 @@ body{margin:0;background:#080506;color:#fff;font-family:'Cormorant Garamond',ser
 <audio id="backgroundMusic" preload="auto" loop>
   <source src="leberch-emotional-piano-626822(1).mp3" type="audio/mpeg">
 </audio>
-<button class="music-control" id="musicToggle" type="button" aria-label="Play music">♫ Play music</button>
 <main class="scene">
   <canvas id="canvas"></canvas>
   <div class="subtitle" dir="rtl" style="letter-spacing:0;font-family:Vazirmatn,Tahoma,sans-serif">برای تو نوشتمش، تینا</div>
@@ -194,37 +193,20 @@ function animate(now) {
 
 window.addEventListener("resize", resize);
 const music = document.getElementById("backgroundMusic");
-const musicToggle = document.getElementById("musicToggle");
 
 async function playMusic() {
   try {
     await music.play();
-    musicToggle.textContent = "♫ Pause music";
-    musicToggle.setAttribute("aria-label", "Pause music");
   } catch (error) {
-    musicToggle.textContent = "♫ Play music";
-    musicToggle.setAttribute("aria-label", "Play music");
+    // Browsers may block audible autoplay until the visitor interacts once.
   }
 }
 
-function pauseMusic() {
-  music.pause();
-  musicToggle.textContent = "♫ Play music";
-  musicToggle.setAttribute("aria-label", "Play music");
-}
-
-musicToggle.addEventListener("click", () => {
-  if (music.paused) playMusic();
-  else pauseMusic();
-});
-
-// Start as soon as the browser allows it. Most browsers require a user
-// interaction before audio with sound can begin, so retry on the first tap/click.
+// Try autoplay, then start silently in the background only after the visitor's
+// first interaction if the browser blocks it. No visible music button is shown.
 playMusic();
 const startMusicOnFirstInteraction = () => {
   if (music.paused) playMusic();
-  window.removeEventListener("pointerdown", startMusicOnFirstInteraction);
-  window.removeEventListener("keydown", startMusicOnFirstInteraction);
 };
 window.addEventListener("pointerdown", startMusicOnFirstInteraction, { once: true });
 window.addEventListener("keydown", startMusicOnFirstInteraction, { once: true });
