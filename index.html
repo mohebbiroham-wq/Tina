@@ -218,6 +218,17 @@ musicToggle.addEventListener("click", () => {
   else pauseMusic();
 });
 
+// Start as soon as the browser allows it. Most browsers require a user
+// interaction before audio with sound can begin, so retry on the first tap/click.
+playMusic();
+const startMusicOnFirstInteraction = () => {
+  if (music.paused) playMusic();
+  window.removeEventListener("pointerdown", startMusicOnFirstInteraction);
+  window.removeEventListener("keydown", startMusicOnFirstInteraction);
+};
+window.addEventListener("pointerdown", startMusicOnFirstInteraction, { once: true });
+window.addEventListener("keydown", startMusicOnFirstInteraction, { once: true });
+
 document.getElementById("envelope").addEventListener("click", () => {
   document.getElementById("envelope").classList.add("open");
   playMusic();
@@ -226,7 +237,7 @@ document.getElementById("envelope").addEventListener("click", () => {
 document.getElementById("closeLetter").addEventListener("click", () => {
   document.getElementById("letter").classList.remove("show");
   document.getElementById("envelope").classList.remove("open");
-  pauseMusic();
+  // Keep the music playing while the visitor remains on the site.
 });
 
 resize();
